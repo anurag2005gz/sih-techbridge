@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechBridge — Jharkhand Societal Innovation Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#182420;
+    --ink-soft:#26352f;
+    --paper:#ECE6D6;
+    --paper-dim:#DCD3B9;
+    --paper-line:#c9bd9c;
+    --surface:#ffffff;
+    --brass:#B9832E;
+    --brass-soft:#e4c184;
+    --forest:#3F6B4F;
+    --clay:#A24B36;
+    --slate:#45525B;
+    --ink-70: rgba(24,36,32,0.72);
+    --ink-45: rgba(24,36,32,0.5);
+  }
+  html[data-theme="dark"]{
+    --ink:#EDE6D3;
+    --ink-soft:#EDE6D3;
+    --paper:#171310;
+    --paper-dim:#241E17;
+    --paper-line:#3c3327;
+    --surface:#211b15;
+    --brass:#D6A24F;
+    --brass-soft:#E9C77E;
+    --forest:#5C9873;
+    --clay:#C97B5D;
+    --slate:#9BA6AC;
+    --ink-70: rgba(237,230,211,0.72);
+    --ink-45: rgba(237,230,211,0.48);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    transition:background .2s, color .2s;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--brass);
+    font-weight:500;
+  }
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  :focus-visible{outline:2px solid var(--forest); outline-offset:2px;}
+
+  /* ===== TOP BAR ===== */
+  .topbar{
+    background:var(--ink);
+    color:var(--paper);
+    padding:10px 32px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.04em;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:6px;
+    opacity:0.92;
+  }
+  .topbar span b{color:var(--brass-soft);}
+
+  nav{
+    background:var(--paper);
+    border-bottom:1px solid var(--paper-line);
+    padding:18px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:sticky;
+    top:0;
+    z-index:50;
+    backdrop-filter:blur(6px);
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand-mark{
+    width:38px; height:38px;
+    border-radius:3px;
+    background:var(--surface);
+    border:1px solid var(--paper-line);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .brand-text .display{font-size:20px; line-height:1;}
+  .brand-text .sub{font-size:11px; color:var(--ink-70); margin-top:2px;}
+  .navlinks{display:flex; gap:4px; flex-wrap:wrap;}
+  .navlinks button{
+    background:none; border:none; padding:9px 16px; font-size:13.5px; font-weight:500;
+    color:var(--ink-70); border-radius:20px; transition:all .15s;
+  }
+  .navlinks button:hover{background:var(--paper-dim); color:var(--ink);}
+  .navlinks button.active{background:var(--ink); color:var(--paper);}
+  .theme-toggle{
+    display:flex; align-items:center; gap:7px; background:var(--paper-dim); border:1px solid var(--paper-line);
+    color:var(--ink); padding:9px 14px; border-radius:20px; font-size:12.5px; font-weight:500; flex-shrink:0;
+    transition:background .15s;
+  }
+  .theme-toggle:hover{background:var(--brass-soft);}
+  #theme-icon{font-size:13px;}
+
+  /* ===== HERO ===== */
+  .hero{padding:64px 32px 40px; max-width:1180px; margin:0 auto;}
+  .hero-top{display:flex; gap:48px; flex-wrap:wrap; align-items:flex-start; margin-bottom:56px;}
+  .hero-left{flex:1 1 480px;}
+  .hero h1{font-size:clamp(34px,5vw,54px); line-height:1.04; max-width:11ch;}
+  .hero h1 em{font-style:italic; color:var(--forest);}
+  .hero-desc{margin-top:20px; font-size:16px; color:var(--ink-70); max-width:46ch;}
+  .hero-cta{margin-top:28px; display:flex; gap:12px; flex-wrap:wrap;}
+  .btn{
+    padding:13px 24px; border-radius:3px; font-size:14px; font-weight:600; border:1.5px solid var(--ink);
+    display:inline-flex; align-items:center; gap:8px; transition:all .15s;
+  }
+  .btn-primary{background:var(--ink); color:var(--paper);}
+  .btn-primary:hover{background:var(--forest); border-color:var(--forest);}
+  .btn-ghost{background:transparent; color:var(--ink);}
+  .btn-ghost:hover{background:var(--paper-dim);}
+
+  .hero-stats{flex:0 0 300px; display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--paper-line); border:1px solid var(--paper-line);}
+  .stat{background:var(--paper); padding:18px;}
+  .stat .num{font-family:'Fraunces',serif; font-size:30px; font-weight:600; color:var(--ink);}
+  .stat .lbl{font-size:11px; color:var(--ink-70); margin-top:2px; text-transform:uppercase; letter-spacing:0.06em;}
+
+  /* Pipeline - signature element */
+  .pipeline-wrap{border-top:1px solid var(--paper-line); padding-top:36px;}
+  .pipeline{position:relative; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .pipeline::before{
+    content:''; position:absolute; top:23px; left:5%; right:5%; height:2px;
+    background:repeating-linear-gradient(90deg, var(--brass) 0 8px, transparent 8px 14px);
+  }
+  .station{position:relative; flex:1; display:flex; flex-direction:column; align-items:center; text-align:center;}
+  .station .node{
+    width:46px; height:46px; border-radius:50%; background:var(--paper); border:2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace;
+    font-size:13px; font-weight:500; z-index:2; transition:all .2s;
+  }
+  .station:hover .node{background:var(--ink); color:var(--paper); transform:scale(1.08);}
+  .station .st-label{margin-top:12px; font-size:12.5px; font-weight:600; max-width:11ch;}
+  .station .st-sub{font-size:11px; color:var(--ink-45); margin-top:3px; max-width:15ch;}
+
+  /* ===== SECTION SHELL ===== */
+  section.view{display:none; max-width:1180px; margin:0 auto; padding:8px 32px 80px;}
+  section.view.active{display:block;}
+  .view-head{margin-bottom:28px;}
+  .view-head h2{font-size:28px;}
+  .view-head p{color:var(--ink-70); margin-top:6px; font-size:14.5px; max-width:60ch;}
+
+  /* ===== FORM (Submit) ===== */
+  .panel{background:var(--surface); border:1px solid var(--paper-line); border-radius:4px;}
+  .form-grid{display:grid; grid-template-columns:1.4fr 1fr; gap:0;}
+  .form-main{padding:32px; border-right:1px solid var(--paper-line);}
+  .form-side{padding:32px; background:var(--paper);}
+  .field{margin-bottom:20px;}
+  .field label{display:block; font-size:12.5px; font-weight:600; margin-bottom:7px; color:var(--ink);}
+  .field .hint{font-size:11.5px; color:var(--ink-45); margin-top:5px;}
+  input[type=text], textarea, select{
+    width:100%; padding:11px 13px; border:1.5px solid var(--paper-line); border-radius:3px;
+    font-family:inherit; font-size:14px; background:var(--surface); color:var(--ink);
+  }
+  input:focus, textarea:focus, select:focus{border-color:var(--forest);}
+  textarea{resize:vertical; min-height:100px;}
+  .chip-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip-opt{
+    padding:8px 14px; border:1.5px solid var(--paper-line); border-radius:20px; font-size:12.5px;
+    background:var(--surface); font-weight:500; transition:all .15s;
+  }
+  .chip-opt.sel{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+  .upload-box{
+    border:1.5px dashed var(--paper-line); border-radius:4px; padding:22px; text-align:center;
+    color:var(--ink-45); font-size:13px; background:var(--paper);
+  }
+  .side-note{font-size:13px; color:var(--ink-70); margin-bottom:14px;}
+  .side-note b{color:var(--ink);}
+  .track-list{list-style:none; margin-top:10px;}
+  .track-list li{display:flex; gap:10px; font-size:12.5px; padding:7px 0; color:var(--ink-70); align-items:flex-start;}
+  .track-list li .dot{width:6px;height:6px;border-radius:50%;background:var(--brass); margin-top:6px; flex-shrink:0;}
+
+  /* ===== BOARD ===== */
+  .board-toolbar{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px; align-items:center;}
+  .board-toolbar input, .board-toolbar select{width:auto; padding:9px 12px; font-size:13px;}
+  .board-toolbar input{flex:1 1 220px;}
+  .board-count{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-45); margin-left:auto;}
+  .card-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:16px;}
+  .card{
+    background:var(--surface); border:1px solid var(--paper-line); border-radius:4px; padding:20px;
+    display:flex; flex-direction:column; gap:12px; transition:box-shadow .15s, transform .15s;
+  }
+  .card:hover{box-shadow:0 6px 18px rgba(24,36,32,0.09); transform:translateY(-2px);}
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .tag{font-size:10.5px; font-weight:600; padding:4px 9px; border-radius:20px; color:#fff; white-space:nowrap; text-transform:uppercase; letter-spacing:0.03em;}
+  .card h3{font-size:15.5px; font-family:'IBM Plex Sans',sans-serif; font-weight:600; line-height:1.3;}
+  .card-desc{font-size:13px; color:var(--ink-70); line-height:1.5;}
+  .card-meta{display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--ink-45); padding-top:10px; border-top:1px solid var(--paper-dim);}
+  .status-badge{font-size:11px; font-weight:600; padding:5px 10px; border-radius:3px; display:inline-flex; align-items:center; gap:6px;}
+  .status-badge::before{content:''; width:6px; height:6px; border-radius:50%; background:currentColor;}
+
+  /* ===== DESKS ===== */
+  .desk-select{display:flex; gap:14px; align-items:center; margin-bottom:24px; flex-wrap:wrap;}
+  .desk-select select{width:auto; min-width:260px;}
+  .desk-item{background:var(--surface); border:1px solid var(--paper-line); border-radius:4px; padding:20px 22px; margin-bottom:12px; display:flex; justify-content:space-between; gap:20px; align-items:center; flex-wrap:wrap;}
+  .desk-item .info h3{font-size:15px; margin-bottom:4px;}
+  .desk-item .info p{font-size:12.5px; color:var(--ink-70);}
+  .desk-actions{display:flex; gap:8px; flex-wrap:wrap;}
+  .btn-sm{padding:8px 16px; font-size:12.5px; border-radius:3px;}
+  .empty{padding:50px 20px; text-align:center; color:var(--ink-45); font-size:14px; border:1.5px dashed var(--paper-line); border-radius:4px;}
+
+  /* ===== ANALYTICS ===== */
+  .an-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:16px; margin-bottom:16px;}
+  .an-grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .chart-card{background:var(--surface); border:1px solid var(--paper-line); border-radius:4px; padding:22px;}
+  .chart-card h3{font-size:14px; margin-bottom:16px; font-family:'IBM Plex Sans'; font-weight:600;}
+  .chart-card canvas{max-height:260px;}
+  .district-list{list-style:none;}
+  .district-list li{display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--paper-dim); font-size:13px;}
+  .district-list .bar-bg{flex:1; height:6px; background:var(--paper-dim); border-radius:3px; margin:0 12px; overflow:hidden;}
+  .district-list .bar-fill{height:100%; background:var(--forest);}
+
+  footer{background:var(--ink); color:var(--paper); padding:36px 32px; margin-top:40px;}
+  footer .fwrap{max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; font-size:12.5px; color:var(--paper-line);}
+
+  @media(max-width:720px){
+    nav{padding:14px 18px; flex-direction:column; align-items:flex-start; gap:12px;}
+    .hero, section.view{padding-left:18px; padding-right:18px;}
+    .form-grid{grid-template-columns:1fr;}
+    .form-main{border-right:none; border-bottom:1px solid var(--paper-line);}
+    .pipeline{flex-wrap:wrap; gap:24px;}
+    .pipeline::before{display:none;}
+    .an-grid, .an-grid2{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span>GOVERNMENT OF JHARKHAND · DEPARTMENT OF HIGHER &amp; TECHNICAL EDUCATION</span>
+  <span>Live demo prototype — <b>SIH Problem Statement 26043</b></span>
+</div>
+
+<nav>
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="26" height="20" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bridgeGrad" x1="0" y1="20" x2="26" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#3B82F6"/>
+            <stop offset="1" stop-color="#5B21B6"/>
+          </linearGradient>
+        </defs>
+        <path d="M2 18 C2 9, 9 2, 13 2 C17 2, 24 9, 24 18" stroke="url(#bridgeGrad)" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M8 18 C8 12, 10.5 8, 13 8 C15.5 8, 18 12, 18 18" stroke="url(#bridgeGrad)" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="2" cy="18" r="2" fill="url(#bridgeGrad)"/>
+        <circle cx="13" cy="2" r="2" fill="url(#bridgeGrad)"/>
+        <circle cx="24" cy="18" r="2" fill="url(#bridgeGrad)"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <div class="display">TechBridge</div>
+      <div class="sub">Connecting Innovation</div>
+    </div>
+  </div>
+  <div class="navlinks" id="navlinks">
+    <button data-view="home" class="active">Home</button>
+    <button data-view="submit">Submit a Challenge</button>
+    <button data-view="board">Browse Challenges</button>
+    <button data-view="university">University Desk</button>
+    <button data-view="industry">Industry Desk</button>
+    <button data-view="analytics">Analytics</button>
+  </div>
+  <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+    <span id="theme-icon">☾</span> <span id="theme-label">Dark mode</span>
+  </button>
+</nav>
+
+<!-- ===================== HOME ===================== -->
+<section class="view active" id="view-home" style="padding:0;">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-left">
+        <div class="eyebrow">A problem-to-solution pipeline for Jharkhand</div>
+        <h1 style="margin-top:14px;">Every local problem deserves <em>a team working on it.</em></h1>
+        <p class="hero-desc">Citizens report the challenges they see first — a broken handpump, an unsafe crossing, a crop disease. TechBridge routes each one to the university best placed to research it, and the industry partner best placed to build it — with the whole journey tracked in the open.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" onclick="setView('submit')">Report a challenge →</button>
+          <button class="btn btn-ghost" onclick="setView('board')">Browse the board</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="num" data-count="1284">0</div><div class="lbl">Challenges filed</div></div>
+        <div class="stat"><div class="num" data-count="19">0</div><div class="lbl">Universities onboarded</div></div>
+        <div class="stat"><div class="num" data-count="63">0</div><div class="lbl">Industry &amp; MSME partners</div></div>
+        <div class="stat"><div class="num" data-count="207">0</div><div class="lbl">Solutions piloted</div></div>
+      </div>
+    </div>
+
+    <div class="pipeline-wrap">
+      <div class="eyebrow" style="margin-bottom:22px;">How a challenge moves through TechBridge</div>
+      <div class="pipeline">
+        <div class="station"><div class="node">01</div><div class="st-label">Citizen files it</div><div class="st-sub">Photos, location, description</div></div>
+        <div class="station"><div class="node">02</div><div class="st-label">AI sorts &amp; routes</div><div class="st-sub">Domain-tagged, deduplicated</div></div>
+        <div class="station"><div class="node">03</div><div class="st-label">University adopts</div><div class="st-sub">Faculty mentor + student team</div></div>
+        <div class="station"><div class="node">04</div><div class="st-label">Industry partners</div><div class="st-sub">Funding, prototyping, testing</div></div>
+        <div class="station"><div class="node">05</div><div class="st-label">Solution deployed</div><div class="st-sub">Piloted back in the community</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SUBMIT ===================== -->
+<section class="view" id="view-submit">
+  <div class="view-head">
+    <h2>Report a societal challenge</h2>
+    <p>Anyone can file one — residents, Panchayati Raj Institutions, Urban Local Bodies, or a government department. Every submission is reviewed and categorized before it's routed.</p>
+  </div>
+  <div class="panel">
+    <div class="form-grid">
+      <div class="form-main">
+        <div class="field">
+          <label for="f-title">Challenge title</label>
+          <input type="text" id="f-title" placeholder="e.g. Recurring flooding near Subarnarekha riverbank school">
+        </div>
+        <div class="field">
+          <label for="f-desc">What's happening, in your own words</label>
+          <textarea id="f-desc" placeholder="Describe what you've observed, how long it's been going on, and who it affects."></textarea>
+        </div>
+        <div class="field">
+          <label>Domain</label>
+          <div class="chip-row" id="domain-chips"></div>
+        </div>
+        <div class="field">
+          <label for="f-district">District</label>
+          <select id="f-district"></select>
+        </div>
+        <div class="field">
+          <label>Supporting evidence</label>
+          <div class="upload-box">Drop photos, videos, or documents here — or tap to browse<br><span style="font-size:11.5px;">(demo only — files aren't actually uploaded)</span></div>
+        </div>
+        <button class="btn btn-primary" onclick="submitChallenge()">Submit challenge</button>
+      </div>
+      <div class="form-side">
+        <div class="eyebrow" style="margin-bottom:12px;">What happens next</div>
+        <p class="side-note">Your challenge enters the queue as <b>Under AI Review</b>. The classifier tags its domain, checks for duplicates nearby, and routes it to a university with matching research expertise — usually within a few days.</p>
+        <ul class="track-list">
+          <li><span class="dot"></span> You'll get a tracking ID and status updates by SMS or app notification.</li>
+          <li><span class="dot"></span> A university may reach out for more detail before adopting it.</li>
+          <li><span class="dot"></span> You can follow its journey any time on the Browse Challenges board.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BOARD ===================== -->
+<section class="view" id="view-board">
+  <div class="view-head">
+    <h2>Browse challenges</h2>
+    <p>Every challenge filed across Jharkhand, and where it stands right now.</p>
+  </div>
+  <div class="board-toolbar">
+    <input type="text" id="b-search" placeholder="Search by keyword…" oninput="renderBoard()">
+    <select id="b-domain" onchange="renderBoard()"><option value="">All domains</option></select>
+    <select id="b-status" onchange="renderBoard()"><option value="">All statuses</option></select>
+    <select id="b-district" onchange="renderBoard()"><option value="">All districts</option></select>
+    <span class="board-count" id="b-count"></span>
+  </div>
+  <div class="card-grid" id="board-grid"></div>
+</section>
+
+<!-- ===================== UNIVERSITY DESK ===================== -->
+<section class="view" id="view-university">
+  <div class="view-head">
+    <h2>University desk</h2>
+    <p>Challenges routed to your institution based on department expertise and available mentors.</p>
+  </div>
+  <div class="desk-select">
+    <select id="u-select" onchange="renderUniversity()"></select>
+  </div>
+  <div id="university-list"></div>
+</section>
+
+<!-- ===================== INDUSTRY DESK ===================== -->
+<section class="view" id="view-industry">
+  <div class="view-head">
+    <h2>Industry &amp; MSME desk</h2>
+    <p>University-adopted projects currently looking for a mentoring, funding, or prototyping partner.</p>
+  </div>
+  <div id="industry-list"></div>
+</section>
+
+<!-- ===================== ANALYTICS ===================== -->
+<section class="view" id="view-analytics">
+  <div class="view-head">
+    <h2>Programme analytics</h2>
+    <p>A real-time view for the Department of Higher &amp; Technical Education.</p>
+  </div>
+  <div class="an-grid">
+    <div class="chart-card"><h3>Challenges by domain</h3><canvas id="chart-domain"></canvas></div>
+    <div class="chart-card"><h3>Status funnel</h3><canvas id="chart-status"></canvas></div>
+  </div>
+  <div class="an-grid2">
+    <div class="chart-card"><h3>Monthly submissions</h3><canvas id="chart-trend"></canvas></div>
+    <div class="chart-card">
+      <h3>Top districts by volume</h3>
+      <ul class="district-list" id="district-bars"></ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fwrap">
+    <span>TechBridge — Societal Innovation Collaboration Portal · Prototype for SIH Problem Statement 26043</span>
+    <span>Government of Jharkhand · Department of Higher &amp; Technical Education</span>
+  </div>
+</footer>
+
+<script>
+/* ---------- reference data ---------- */
+const DOMAINS = [
+  {name:"Education", color:"#3F6B4F"},
+  {name:"Healthcare", color:"#A24B36"},
+  {name:"Agriculture", color:"#7A8C3B"},
+  {name:"Water Management", color:"#2E6E8E"},
+  {name:"Sanitation", color:"#6B5B95"},
+  {name:"Environment", color:"#2F7D5C"},
+  {name:"Rural Livelihoods", color:"#B9832E"},
+  {name:"Accessibility", color:"#8E5A2E"},
+  {name:"Urban Infrastructure", color:"#45525B"},
+  {name:"Public Service Delivery", color:"#5C4A8E"}
+];
+const DISTRICTS = ["Ranchi","Dhanbad","East Singhbhum (Jamshedpur)","Bokaro","Hazaribagh","Deoghar","Giridih","Palamu","Dumka","Gumla","West Singhbhum","Ramgarh","Simdega","Latehar","Godda"];
+const UNIVERSITIES = ["BIT Mesra, Ranchi","IIT (ISM) Dhanbad","NIT Jamshedpur","Central University of Jharkhand","Jharkhand Rai University","Vinoba Bhave University, Hazaribagh"];
+const STATUSES = [
+  {name:"Under AI Review", color:"#8E5A2E"},
+  {name:"Assigned to University", color:"#2E6E8E"},
+  {name:"Team Formed", color:"#5C4A8E"},
+  {name:"Seeking Industry Partner", color:"#B9832E"},
+  {name:"In Progress", color:"#3F6B4F"},
+  {name:"Solution Piloted", color:"#2F7D5C"}
+];
+
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function domainOf(name){return DOMAINS.find(d=>d.name===name);}
+function statusOf(name){return STATUSES.find(s=>s.name===name);}
+
+/* ---------- seed data ---------- */
+const SEED_TITLES = [
+  ["Handpumps running dry across three panchayats","Water Management","Under AI Review"],
+  ["No ramp access at Ranchi district health centre","Accessibility","Seeking Industry Partner"],
+  ["Paddy blight spreading in Gumla belt","Agriculture","In Progress"],
+  ["Open drains near Dhanbad market causing waterlogging","Sanitation","Assigned to University"],
+  ["School dropout spike after bridge washed out","Education","Team Formed"],
+  ["Illegal dumping near Subarnarekha riverbank","Environment","Under AI Review"],
+  ["Delayed ration disbursal in remote Simdega blocks","Public Service Delivery","In Progress"],
+  ["Silk cocoon farmers lack cold-storage access","Rural Livelihoods","Seeking Industry Partner"],
+  ["Overloaded transformer causing rolling outages","Urban Infrastructure","Assigned to University"],
+  ["Anaemia rates high among adolescent girls, Palamu","Healthcare","Team Formed"],
+  ["Footbridge collapse risk flagged by residents","Urban Infrastructure","Under AI Review"],
+  ["Groundwater fluoride contamination, Godda villages","Water Management","Solution Piloted"],
+  ["Mobile network dead zones stall telemedicine","Healthcare","Seeking Industry Partner"],
+  ["Forest produce collectors lack fair-price access","Rural Livelihoods","In Progress"],
+  ["Overcrowded anganwadi centres in Latehar","Education","Under AI Review"],
+  ["Coal-dust air quality near Bokaro settlements","Environment","Assigned to University"]
+];
+let challenges = SEED_TITLES.map((t,i)=>({
+  id:1000+i,
+  title:t[0],
+  desc:"Reported by a resident with supporting photographs and a pinned location. Awaiting further verification and institutional review as part of the standard intake workflow.",
+  domain:t[1],
+  status:t[2],
+  district:pick(DISTRICTS),
+  university: (t[2]!=="Under AI Review") ? pick(UNIVERSITIES) : null,
+  teamFormed: ["Team Formed","Seeking Industry Partner","In Progress","Solution Piloted"].includes(t[2]),
+  industryInterest: t[2]==="Seeking Industry Partner" ? Math.floor(Math.random()*4) : (["In Progress","Solution Piloted"].includes(t[2]) ? 1+Math.floor(Math.random()*4) : 0),
+  daysAgo: 2+Math.floor(Math.random()*40)
+}));
+let nextId = 2000;
+
+/* ---------- theme ---------- */
+function toggleTheme(){
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-icon').textContent = isDark ? '☾' : '☀';
+  document.getElementById('theme-label').textContent = isDark ? 'Dark mode' : 'Light mode';
+  if(chartsInited){
+    // refresh chart text/grid colors for the new theme
+    [domainChart, statusChart, trendChart].forEach(c=>c && c.update());
+  }
+}
+
+/* ---------- nav ---------- */
+function setView(v){
+  document.querySelectorAll('section.view').forEach(s=>s.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('#navlinks button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(v==='board') renderBoard();
+  if(v==='university') renderUniversity();
+  if(v==='industry') renderIndustry();
+  if(v==='analytics') renderAnalytics();
+}
+document.querySelectorAll('#navlinks button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+
+/* ---------- hero counters ---------- */
+document.querySelectorAll('.stat .num').forEach(el=>{
+  const target = parseInt(el.dataset.count,10);
+  let cur = 0;
+  const step = Math.max(1, Math.round(target/40));
+  const t = setInterval(()=>{
+    cur += step;
+    if(cur>=target){cur=target; clearInterval(t);}
+    el.textContent = cur.toLocaleString('en-IN');
+  }, 25);
+});
+
+/* ---------- submit form ---------- */
+let selectedDomain = null;
+const domainChipsEl = document.getElementById('domain-chips');
+DOMAINS.forEach(d=>{
+  const b = document.createElement('button');
+  b.className='chip-opt'; b.type='button'; b.textContent=d.name;
+  b.onclick=()=>{selectedDomain=d.name; document.querySelectorAll('#domain-chips .chip-opt').forEach(c=>c.classList.remove('sel')); b.classList.add('sel');};
+  domainChipsEl.appendChild(b);
+});
+const districtSel = document.getElementById('f-district');
+DISTRICTS.forEach(d=>districtSel.appendChild(new Option(d,d)));
+
+function submitChallenge(){
+  const title = document.getElementById('f-title').value.trim();
+  const desc = document.getElementById('f-desc').value.trim();
+  const district = districtSel.value;
+  if(!title){ alert('Please add a short title for the challenge.'); return; }
+  if(!selectedDomain){ alert('Please choose the domain that best fits this challenge.'); return; }
+  challenges.unshift({
+    id: nextId++,
+    title, desc: desc || "No further detail provided.",
+    domain: selectedDomain, status:"Under AI Review",
+    district, university:null, teamFormed:false, industryInterest:0, daysAgo:0
+  });
+  document.getElementById('f-title').value='';
+  document.getElementById('f-desc').value='';
+  document.querySelectorAll('#domain-chips .chip-opt').forEach(c=>c.classList.remove('sel'));
+  selectedDomain=null;
+  alert('Challenge submitted — tracking ID JH-'+ (nextId-1) +'. You can follow it on the Browse Challenges board.');
+  setView('board');
+}
+
+/* ---------- board ---------- */
+const bDomain = document.getElementById('b-domain');
+DOMAINS.forEach(d=>bDomain.appendChild(new Option(d.name,d.name)));
+const bStatus = document.getElementById('b-status');
+STATUSES.forEach(s=>bStatus.appendChild(new Option(s.name,s.name)));
+const bDistrict = document.getElementById('b-district');
+DISTRICTS.forEach(d=>bDistrict.appendChild(new Option(d,d)));
+
+function renderBoard(){
+  const q = document.getElementById('b-search').value.toLowerCase();
+  const dom = bDomain.value, st = bStatus.value, dist = bDistrict.value;
+  const grid = document.getElementById('board-grid');
+  const filtered = challenges.filter(c=>
+    (!q || c.title.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)) &&
+    (!dom || c.domain===dom) && (!st || c.status===st) && (!dist || c.district===dist)
+  );
+  document.getElementById('b-count').textContent = filtered.length + ' challenge' + (filtered.length===1?'':'s');
+  grid.innerHTML = filtered.length ? '' : '<div class="empty">No challenges match these filters.</div>';
+  filtered.forEach(c=>{
+    const d = domainOf(c.domain), s = statusOf(c.status);
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="tag" style="background:${d.color}">${d.name}</span>
+        <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-45)">JH-${c.id}</span>
+      </div>
+      <h3>${c.title}</h3>
+      <p class="card-desc">${c.desc}</p>
+      <div class="card-meta">
+        <span>${c.district} · ${c.daysAgo===0?'just now':c.daysAgo+'d ago'}</span>
+        <span class="status-badge" style="background:${s.color}22; color:${s.color}">${s.name}</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+renderBoard();
+
+/* ---------- university desk ---------- */
+const uSel = document.getElementById('u-select');
+UNIVERSITIES.forEach(u=>uSel.appendChild(new Option(u,u)));
+function renderUniversity(){
+  const uni = uSel.value || UNIVERSITIES[0];
+  const list = document.getElementById('university-list');
+  const items = challenges.filter(c=>c.university===uni);
+  list.innerHTML = items.length ? '' : '<div class="empty">No challenges currently routed to this institution.</div>';
+  items.forEach(c=>{
+    const d = domainOf(c.domain);
+    const item = document.createElement('div'); item.className='desk-item';
+    item.innerHTML = `
+      <div class="info">
+        <h3>${c.title}</h3>
+        <p><span class="tag" style="background:${d.color}">${d.name}</span> &nbsp; ${c.district} · JH-${c.id}</p>
+      </div>
+      <div class="desk-actions">
+        <button class="btn btn-ghost btn-sm" data-act="team" data-id="${c.id}" ${c.teamFormed?'disabled':''}>${c.teamFormed?'Team formed ✓':'Form student team'}</button>
+        <button class="btn btn-primary btn-sm" data-act="propose" data-id="${c.id}" ${!c.teamFormed?'disabled':''}>Submit proposal</button>
+      </div>`;
+    list.appendChild(item);
+  });
+  list.querySelectorAll('button[data-act="team"]').forEach(b=>b.onclick=()=>{
+    const c = challenges.find(x=>x.id==b.dataset.id); c.teamFormed=true; c.status="Team Formed"; renderUniversity();
+  });
+  list.querySelectorAll('button[data-act="propose"]').forEach(b=>b.onclick=()=>{
+    const c = challenges.find(x=>x.id==b.dataset.id); c.status="Seeking Industry Partner"; renderUniversity();
+    alert('Proposal submitted. This challenge now appears on the Industry Desk for partnership.');
+  });
+}
+
+/* ---------- industry desk ---------- */
+function renderIndustry(){
+  const list = document.getElementById('industry-list');
+  const items = challenges.filter(c=>c.status==="Seeking Industry Partner");
+  list.innerHTML = items.length ? '' : '<div class="empty">No open projects seeking a partner right now.</div>';
+  items.forEach(c=>{
+    const d = domainOf(c.domain);
+    const item = document.createElement('div'); item.className='desk-item';
+    item.innerHTML = `
+      <div class="info">
+        <h3>${c.title}</h3>
+        <p><span class="tag" style="background:${d.color}">${d.name}</span> &nbsp; ${c.university} · ${c.district}</p>
+        <p style="margin-top:4px;">${c.industryInterest} partner${c.industryInterest===1?'':'s'} interested so far</p>
+      </div>
+      <div class="desk-actions">
+        <button class="btn btn-primary btn-sm" data-act="express" data-id="${c.id}">Express interest</button>
+      </div>`;
+    list.appendChild(item);
+  });
+  list.querySelectorAll('button[data-act="express"]').forEach(b=>b.onclick=()=>{
+    const c = challenges.find(x=>x.id==b.dataset.id); c.industryInterest++;
+    b.textContent='Interest sent ✓'; b.disabled=true;
+  });
+}
+
+/* ---------- analytics ---------- */
+let chartsInited = false;
+let domainChart, statusChart, trendChart;
+function renderAnalytics(){
+  const domainCounts = DOMAINS.map(d=>challenges.filter(c=>c.domain===d.name).length);
+  const statusCounts = STATUSES.map(s=>challenges.filter(c=>c.status===s.name).length);
+
+  if(!chartsInited){
+    domainChart = new Chart(document.getElementById('chart-domain'), {
+      type:'bar',
+      data:{ labels: DOMAINS.map(d=>d.name), datasets:[{ data: domainCounts, backgroundColor: DOMAINS.map(d=>d.color), borderRadius:3 }] },
+      options:{ plugins:{legend:{display:false}}, scales:{ x:{ ticks:{font:{size:10}} }, y:{ beginAtZero:true, ticks:{stepSize:1} } } }
+    });
+    statusChart = new Chart(document.getElementById('chart-status'), {
+      type:'doughnut',
+      data:{ labels: STATUSES.map(s=>s.name), datasets:[{ data: statusCounts, backgroundColor: STATUSES.map(s=>s.color) }] },
+      options:{ plugins:{legend:{position:'bottom', labels:{boxWidth:10, font:{size:10.5}}}} }
+    });
+    trendChart = new Chart(document.getElementById('chart-trend'), {
+      type:'line',
+      data:{ labels:['Mar','Apr','May','Jun','Jul','Aug'], datasets:[{ label:'Submissions', data:[64,98,142,176,210,268], borderColor:'#3F6B4F', backgroundColor:'rgba(63,107,79,0.12)', fill:true, tension:.35 }] },
+      options:{ plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true } } }
+    });
+    chartsInited = true;
+  } else {
+    domainChart.data.datasets[0].data = domainCounts;
+    statusChart.data.datasets[0].data = statusCounts;
+    domainChart.update(); statusChart.update();
+  }
+
+  const distCounts = DISTRICTS.map(d=>({d, n:challenges.filter(c=>c.district===d).length}))
+    .sort((a,b)=>b.n-a.n).slice(0,7);
+  const max = Math.max(1, ...distCounts.map(x=>x.n));
+  const ul = document.getElementById('district-bars');
+  ul.innerHTML = distCounts.map(x=>`
+    <li><span style="min-width:150px">${x.d}</span>
+      <span class="bar-bg"><span class="bar-fill" style="width:${(x.n/max*100)}%"></span></span>
+      <span style="font-family:'IBM Plex Mono',monospace">${x.n}</span>
+    </li>`).join('');
+}
+</script>
+</body>
+</html>
